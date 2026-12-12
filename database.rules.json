@@ -1,0 +1,27 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": "auth != null && $room.matches(/^derby-[a-z0-9]{1,6}$/)",
+        "p": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && $room.matches(/^derby-[a-z0-9]{1,6}$/)",
+            "n": { ".validate": "newData.isString() && newData.val().length <= 12" },
+            "c": { ".validate": "newData.isString() && newData.val().length <= 7" },
+            "h": { ".validate": "newData.isString() && newData.val().length <= 7" },
+            "j": { ".validate": "newData.isNumber()" },
+            "st": { ".validate": "newData.isString() && newData.val().length <= 8" },
+            "g": { ".validate": "newData.isString() && newData.val().length <= 12" },
+            "dist": { ".validate": "newData.isNumber()" },
+            "s": { ".validate": "newData.isNumber()" },
+            "d": { ".validate": "newData.isNumber()" },
+            "v": { ".validate": "newData.isNumber()" },
+            "q": { ".validate": "newData.isNumber()" },
+            "t": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}
