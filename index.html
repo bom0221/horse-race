@@ -182,7 +182,7 @@ button:focus-visible{outline-color:var(--o2)}
   <div class="ftop"><div class="ol"><div class="fttl pr">🐴 내 말 농장</div></div><button id="fHome" class="j w ol"><span class="pr">← 메뉴</span></button></div>
   <div class="fbot ol"><div class="box pr fpanel">
     <div class="fchips" id="fChips"></div>
-    <div class="frow"><input id="fName" maxlength="6" aria-label="말 이름" autocomplete="off"><button id="fCustom" class="j w ol"><span class="pr">🎨 꾸미기</span></button><button id="fNew" class="j w ol"><span class="pr">➕ 새 말</span></button><button id="fRace" class="j y ol"><span class="pr">🏁 이 말로 경주</span></button></div>
+    <div class="frow"><input id="fName" maxlength="6" aria-label="말 이름" autocomplete="off"><button id="fCustom" class="j w ol"><span class="pr">🎨 꾸미기</span></button><button id="fNew" class="j w ol"><span class="pr">➕ 새 말</span></button><button id="fDel" class="j w ol"><span class="pr">👋 보내기</span></button><button id="fRace" class="j y ol"><span class="pr">🏁 이 말로 경주</span></button></div>
     <div class="fhint">말을 눌러서 고르기 · 끌어서 돌려보기 · 두 손가락이나 마우스 휠로 확대</div>
   </div></div>
 </div>
@@ -738,7 +738,7 @@ function leaveFarm(){farmEl.classList.add('hide');menu.classList.remove('hide');
 function farmSelect(i){if(i<0||i>=horses.length)return;horses.forEach((h,k)=>h.me=k===i);P=horses[i];selectHorse(i);P.ft=null;P.fw=1.2;farmUI();sfx('tap')}
 function farmUI(){const box=document.getElementById('fChips');box.textContent='';
   stable.horses.forEach((d,i)=>{const b=document.createElement('button');b.className='fchip pr'+(i===stable.sel?' sel':'');const dot=document.createElement('i');dot.style.background=d.coat==='#010101'?'#a0582c':d.coat;const dot2=document.createElement('i');dot2.style.background=d.hair==='#010101'?'#3a2418':d.hair;b.append(dot,dot2,document.createTextNode(d.name));b.addEventListener('click',()=>farmSelect(i));box.append(b)});
-  const inp=document.getElementById('fName');inp.value=myHorse.name;document.getElementById('fNew').style.display=stable.horses.length>=6?'none':''}
+  const inp=document.getElementById('fName');inp.value=myHorse.name;document.getElementById('fNew').style.display=stable.horses.length>=6?'none':'';const del=document.getElementById('fDel');del.style.display=stable.horses.length<=1?'none':'';delArm=0;del.querySelector('.pr').textContent='👋 보내기'}
 document.getElementById('fName').addEventListener('input',e=>{const v=e.target.value.trim().slice(0,6);if(!v)return;myHorse.name=v;if(P)P.name=v;saveStable();const c=document.querySelectorAll('#fChips .fchip')[stable.sel];if(c)c.lastChild.textContent=v});
 document.getElementById('fName').addEventListener('keydown',e=>e.stopPropagation());
 document.getElementById('openFarm').addEventListener('click',toFarm);
@@ -748,6 +748,11 @@ document.getElementById('fCustom').addEventListener('click',()=>{draft={...myHor
 document.getElementById('fNew').addEventListener('click',()=>{if(stable.horses.length>=6)return;const used=new Set(stable.horses.map(x=>x.name));const nm=HNAMES.find(x=>!used.has(x))||('말'+(stable.horses.length+1));
   const d={name:nm,coat:BODY[Math.floor(Math.random()*BODY.length)][1],hair:HAIR[Math.floor(Math.random()*HAIR.length)][1]};stable.horses.push(d);
   const h=new Horse({name:d.name,me:false,d:0,coat:d.coat,hair:d.hair,silk:'#ff4d4d'});h.fp={x:0,z:9,yaw:Math.PI};h.famp=0;h.fw=0;h.ft={x:(Math.random()-.5)*6,z:2};horses.push(h);farmSelect(horses.length-1)});
+// 말 보내기(삭제): 한 번 누르면 확인, 3초 안에 한 번 더 누르면 지워짐. 마지막 한 마리는 못 지움
+let delArm=0;
+document.getElementById('fDel').addEventListener('click',()=>{const del=document.getElementById('fDel'),lab=del.querySelector('.pr');if(stable.horses.length<=1)return;
+  const now=Date.now();if(now-delArm>5000){delArm=now;lab.textContent='정말 '+myHorse.name+' 보낼까요?';setTimeout(()=>{if(delArm===now){delArm=0;lab.textContent="👋 보내기"}},5000);return}
+  delArm=0;const i=stable.sel;stable.horses.splice(i,1);horses.splice(i,1);const ni=Math.max(0,i-1);stable.sel=ni;myHorse=stable.horses[ni];saveStable();farmSelect(ni);sfx('tap')});
 function farmUpdate(dt){for(const h of horses){const f=h.fp;
     if(h.ft){const dx=h.ft.x-f.x,dz=h.ft.z-f.z,dd=Math.hypot(dx,dz);const ty=Math.atan2(dx,dz);let dy=ty-f.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));f.yaw+=dy*Math.min(1,dt*3);
       const sp=Math.abs(dy)>1.2?.35:1.1;if(dd<.4){h.ft=null;h.fw=2+Math.random()*4}else{f.x+=Math.sin(f.yaw)*sp*dt;f.z+=Math.cos(f.yaw)*sp*dt}h.famp+=(.32-h.famp)*Math.min(1,dt*4);h.ph+=dt*sp*7.2}
